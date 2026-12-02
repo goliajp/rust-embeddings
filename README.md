@@ -17,14 +17,14 @@ One async Rust client for text embeddings. Six cloud APIs (OpenAI, Cohere, Gemin
 - **Local inference** (feature `local`): `all-MiniLM-L6-v2`, `all-MiniLM-L12-v2`, `bge-small-en-v1.5`, `gte-small` with the forward pass in the crate, no dependencies. On macOS the matrix products go to Apple's Accelerate framework; on other systems they run on the crate's own AVX2/FMA (x86_64) or NEON (aarch64) kernels. Texts run without padding and are truncated at each model's own limit.
 - **Batching**: `embed_batch` splits any number of texts into requests the provider accepts, by count and by tokens, and runs them concurrently. All vectors of a result sit in one buffer.
 - **Retries and fallback**: exponential backoff on 408, 429, 500, 502, 503, 504, 529 and connection errors, honouring `Retry-After` (seconds or a date); a chain of fallback providers for when the retries run out.
-- **Compact transfer**: OpenAI, Voyage and Cohere return base64 vectors, which embedrs decodes itself; a 256-vector response is 2.3x smaller than its decimal form and parses 7.6x faster.
+- **Compact transfer**: OpenAI, Voyage and Cohere return base64 vectors, which embedrs decodes itself; a 256-vector response is 2.3x smaller than its decimal form and parses 20x faster.
 - **Cost tracking** (feature `cost-tracking`): estimated USD per request from the [tiktoken](https://crates.io/crates/tiktoken) price table.
 
 - **Few dependencies**: the core has none, with its own JSON, base64, WordPiece and SHA-256 code. The default build adds reqwest (rustls with ring) and tokio's timer: 84 crates on macOS, down from 101 in 0.6.2. `local` adds none. With `default-features = false` embedrs is the only crate, and you bring the HTTP client.
 
 ## Performance
 
-Everything here was measured on 2026-11-26 on an Apple M4 Pro Mac mini (14 cores, macOS 27.2.1) with rustc 1.100, release build with LTO, while nothing else was running under the machine's benchmark lock. The one-minute load average was sampled every 15 s while the cloud numbers were taken: at most 2.2. Load during the local runs is given with them.
+Release builds with LTO and rustc 1.100, measured while nothing else was running under the machine's benchmark lock. Local inference: 2026-11-26 on an Apple M4 Pro Mac mini (14 cores, macOS 27.2.1), with the load given below. Cloud calls: embedrs 0.7.3 on 2026-12-03 on an Apple M6 Mac mini (12 cores, macOS 27.2.1), one-minute load average 1.4 before and after.
 
 ### Local inference
 
@@ -72,14 +72,14 @@ An in-process mock server on loopback answers with 1536-dimensional OpenAI-shape
 
 | Response | 0.6.2 | **embedrs** | async-openai | rig-core |
 |---|---|---|---|---|
-| 256 vectors, shortest decimals (4.9 MB) | 6.64 ms | **3.87 ms** | — | — |
-| 256 vectors, 17-digit decimals (8.3 MB) | 9.48 ms | **6.40 ms** | 9.69 ms | 22.0 ms |
-| 256 vectors, base64 (2.1 MB) | 1.43 ms | **0.80 ms** | 1.11 ms | — |
-| 2048 vectors, shortest decimals (39 MB) | 59.6 ms | **32.7 ms** | — | — |
-| 2048 vectors, 17-digit decimals (67 MB) | 80.4 ms | **53.5 ms** | 80.2 ms | 172 ms |
-| 2048 vectors, base64 (17 MB) | 12.1 ms | **7.1 ms** | 9.4 ms | — |
+| 256 vectors, shortest decimals (4.9 MB) | 5.59 ms | **3.62 ms** | — | — |
+| 256 vectors, 17-digit decimals (8.3 MB) | 8.56 ms | **6.02 ms** | 8.49 ms | 18.0 ms |
+| 256 vectors, base64 (2.1 MB) | 1.12 ms | **0.46 ms** | 0.94 ms | — |
+| 2048 vectors, shortest decimals (39 MB) | 51.5 ms | **30.6 ms** | — | — |
+| 2048 vectors, 17-digit decimals (67 MB) | 69.6 ms | **49.4 ms** | 68.7 ms | 148 ms |
+| 2048 vectors, base64 (17 MB) | 10.2 ms | **5.6 ms** | 9.3 ms | — |
 
-Parsing alone takes 0.49 to 0.62 times as long as serde_json on the decimal bodies (3.0 ms against 6.1 ms for 4.9 MB). The number parser is correctly rounded: it gave the same bits as `str::parse::<f32>` on every finite `f32` printed four ways (17.1 billion strings) and on a billion random ones. For a single vector, `embed()` takes about 0.05 ms, as in 0.6.2 and async-openai; a network round trip takes tens of milliseconds.
+Parsing alone takes 0.45 to 0.63 times as long as serde_json on the decimal bodies (2.5 ms against 5.1 ms for 4.9 MB). The number parser is correctly rounded: it gave the same bits as `str::parse::<f32>` on every finite `f32` printed four ways (17.1 billion strings) and on a billion random ones. For a single vector (median of 20,000 calls, alternating with async-openai), `embed()` takes 0.042 ms against 0.050 ms with 17-digit decimals, and 0.035 ms against 0.034 ms with base64; a network round trip takes tens of milliseconds.
 
 ## Installation
 

@@ -5,6 +5,19 @@ All notable changes to this crate will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.3] - 2026-12-03
+
+### Performance
+
+- Base64 vectors are decoded with NEON on aarch64 and, where the CPU has it,
+  AVX2 on x86_64. On an Apple M6, parsing a response of 256 vectors takes
+  0.12 ms instead of 0.33 ms, and the whole `embed()` call over loopback
+  0.46 ms instead of 0.80 ms. Results are the same bits.
+- With `Truncate::Error` and the `token-count` feature, a text of no more
+  bytes than the model reads tokens is no longer counted before it is sent: it
+  cannot be too long. A call with only such texts no longer loads the
+  tokenizer for this check.
+
 ## [0.7.2] - 2026-12-02
 
 ### Changed
