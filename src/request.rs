@@ -191,6 +191,10 @@ fn check(ep: &Endpoint, p: &Plan, inputs: &Inputs<'_>) -> Result<()> {
         && crate::plan::counts_exactly(ep.wire, &p.model)
     {
         for (index, text) in inputs.iter().enumerate() {
+            // a token covers at least one byte
+            if text.len() <= max as usize {
+                continue;
+            }
             let tokens = u32::try_from(crate::plan::count(text)).unwrap_or(u32::MAX);
             if tokens > max {
                 return Err(Error::InputTooLong { index, tokens, max });

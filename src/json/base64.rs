@@ -1,6 +1,9 @@
 //! Standard base64 of little-endian `f32` values, decoded straight into the
 //! result buffer.
 
+#[path = "base64_simd.rs"]
+mod simd;
+
 // set in a table entry for a byte outside the alphabet; the 24 bits below it
 // hold the decoded bytes
 const INVALID: u32 = 1 << 31;
@@ -49,7 +52,9 @@ pub(crate) fn decode_f32_le(s: &[u8], out: &mut Vec<f32>) -> Result<usize, &'sta
     let n = bytes / 4;
     let start = out.len();
     out.resize(start + n, 0.0);
-    let (groups, tail_values) = out[start..].as_chunks_mut::<3>();
+    let done = simd::decode(s, &mut out[start..]).ok_or(BAD_BYTE)?;
+    let s = &s[done..];
+    let (groups, tail_values) = out[start + done / 16 * 3..].as_chunks_mut::<3>();
     // 16 characters are 12 bytes, three whole values
     let (chunks, rest) = s.as_chunks::<16>();
     let mut seen = 0;
@@ -147,6 +152,38 @@ mod tests {
         let mut long = "A".repeat(16);
         long.replace_range(13..14, "-");
         assert!(decode(&long).is_err());
+    }
+
+    // long enough for the vector code, at every offset from its block ends
+    #[test]
+    fn long_vectors_round_trip_and_reject_any_bad_byte() {
+        let mut x = 0x9E37_79B9_7F4A_7C15u64;
+        let mut bytes = Vec::new();
+        for n in 1..120 {
+            for _ in bytes.len()..4 * n {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                bytes.push((x >> 32) as u8);
+            }
+            let s = encode(&bytes);
+            let got: Vec<u8> = decode(&s)
+                .unwrap()
+                .iter()
+                .flat_map(|v| v.to_le_bytes())
+                .collect();
+            assert_eq!(got, bytes, "{n}");
+        }
+        let good = encode(&bytes).into_bytes();
+        let body = good.len() - 4;
+        let in_alphabet = |b: u8| b.is_ascii_alphanumeric() || b == b'+' || b == b'/';
+        for b in (0..=255u8).filter(|&b| !in_alphabet(b)) {
+            for at in (b as usize % 7..body).step_by(7) {
+                let mut bad = good.clone();
+                bad[at] = b;
+                assert!(decode_f32_le(&bad, &mut vec![]).is_err(), "{b:#x} at {at}");
+            }
+        }
     }
 
     #[test]
