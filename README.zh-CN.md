@@ -20,7 +20,7 @@ embedrs 是一个异步的 Rust 文本向量化（embedding）客户端。六家
 - **紧凑传输**：OpenAI、Voyage 和 Cohere 以 base64 返回向量，由 embedrs 自己解码。256 个向量的响应比十进制文本小 2.3 倍，解析用时是它的二十分之一
 - **费用估算**（feature `cost-tracking`）：按 [tiktoken](https://crates.io/crates/tiktoken) 的价格表估算每次请求的美元费用
 
-- **依赖少**：核心部分不依赖任何第三方库，JSON、base64、WordPiece 和 SHA-256 都是自己实现的。默认构建只加上 reqwest（rustls + ring）和 tokio 的定时器，在 macOS 上共 84 个 crate，0.6.2 是 101 个。开启 `local` 不增加 crate。设置 `default-features = false` 时只有 embedrs 一个 crate，HTTP 客户端由你提供
+- **依赖少**：核心部分不依赖任何第三方库，JSON、base64、WordPiece 和 SHA-256 都是自己实现的。默认构建只加上 reqwest（rustls + aws-lc-rs）和 tokio 的定时器，在 macOS 上共 83 个 crate，0.6.2 是 101 个。开启 `local` 不增加 crate。设置 `default-features = false` 时只有 embedrs 一个 crate，HTTP 客户端由你提供
 
 ## 性能
 
@@ -99,7 +99,7 @@ embedrs = { version = "0.7", features = ["local"] }
 | `token-count` | 关 | 精确计算 OpenAI 的 token 数，用于拆分批量请求和拒绝超长文本（会编译进 `cl100k_base` 词表）|
 | `tracing` | 关 | 通过 `tracing` crate 输出 span 和事件 |
 
-macOS 上依赖树里的 crate 数（含 embedrs 自己，括号里是 0.6.2）：默认 84（101），默认加 `local` 也是 84（255），`default-features = false` 为 1，只开 `local` 不开 `reqwest` 为 1。x86_64 Linux 上默认构建是 82 个。
+macOS 上依赖树里的 crate 数（含 embedrs 自己，括号里是 0.6.2）：默认 83（101），默认加 `local` 也是 83（255），`default-features = false` 为 1，只开 `local` 不开 `reqwest` 为 1。x86_64 Linux 上默认构建是 81 个。
 
 ## 快速开始
 

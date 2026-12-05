@@ -38,15 +38,9 @@ impl ReqwestTransport {
     }
 
     /// A `reqwest::ClientBuilder` set up the way embedrs needs: TLS through
-    /// rustls with the ring provider, no redirects followed. Configure it
-    /// and pass the built client to [`ReqwestTransport::from`].
-    ///
-    /// Build reqwest clients through this (or install a rustls crypto
-    /// provider yourself first): embedrs enables reqwest without a bundled
-    /// provider, and reqwest panics when it finds none.
+    /// rustls with aws-lc-rs, no redirects followed. Configure it and pass
+    /// the built client to [`ReqwestTransport::from`].
     pub fn client_builder() -> reqwest::ClientBuilder {
-        // a provider the application installed first wins
-        let _ = rustls::crypto::ring::default_provider().install_default();
         reqwest::Client::builder().redirect(reqwest::redirect::Policy::none())
     }
 
