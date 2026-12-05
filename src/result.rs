@@ -64,10 +64,7 @@ impl EmbedResult {
 
     /// The vector of input `i`.
     pub fn get(&self, i: usize) -> Option<&[f32]> {
-        let start = i.checked_mul(self.dim)?;
-        self.data
-            .get(start..start + self.dim)
-            .filter(|_| i < self.len())
+        self.iter().nth(i)
     }
 
     /// The vectors in input order.
@@ -134,6 +131,13 @@ mod tests {
         let rows: Vec<&[f32]> = (&res).into_iter().collect();
         assert_eq!(rows[0], &[1.0, 2.0, 3.0]);
         assert_eq!(res.clone().into_flat().1, 3);
+    }
+
+    #[test]
+    fn get_rejects_indices_that_overflow_the_row_end() {
+        let res = r(vec![1.0, 2.0], 2);
+        assert_eq!(res.get(usize::MAX / 2), None);
+        assert_eq!(res.get(usize::MAX), None);
     }
 
     #[test]

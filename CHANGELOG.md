@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   default build is 83 crates on macOS (84 before) and 81 on x86_64 Linux
   (82 before).
 
+### Fixed
+
+- `EmbedResult::get` returns `None` for any out-of-range index, including
+  indices whose row offset would overflow.
+
 ## [0.7.3] - 2026-12-03
 
 ### Performance
