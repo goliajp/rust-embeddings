@@ -85,10 +85,10 @@ Linux（Intel i7-10700K、8 コア、AVX2 対応の x86_64。2026-11-27 に測�
 
 ```toml
 [dependencies]
-embedrs = "0.7"
+embedrs = "0.8"
 
 # ローカル推論を使う場合
-embedrs = { version = "0.7", features = ["local"] }
+embedrs = { version = "0.8", features = ["local"] }
 ```
 
 | feature | 既定 | 追加される機能 |
@@ -135,7 +135,7 @@ async fn run() -> embedrs::Result<()> {
 | Mistral | `Client::mistral(key)` | `mistral-embed` | 512 | `codestral-embed`。`mistral-embed` はエラー |
 | ローカル | `Client::local(name)?` | `all-MiniLM-L6-v2` | 256 | モデル本来の次元数のみ |
 
-モデル名は任意の文字列なので、新しいモデルも embedrs の更新を待たずに使えます（`client.embed(texts).model("text-embedding-3-large")`）。`cost-tracking` が使う入力 100 万 token あたりの料金は次のとおりです（tiktoken 5.7）。
+モデル名は任意の文字列なので、新しいモデルも embedrs の更新を待たずに使えます（`client.embed(texts).model("text-embedding-3-large")`）。`cost-tracking` が使う入力 100 万 token あたりの料金は次のとおりです（tiktoken 5.8）。
 
 | モデル | 米ドル／100 万 token | モデル | 米ドル／100 万 token |
 |---|---|---|---|

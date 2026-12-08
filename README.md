@@ -85,10 +85,10 @@ Parsing alone takes 0.45 to 0.63 times as long as serde_json on the decimal bodi
 
 ```toml
 [dependencies]
-embedrs = "0.7"
+embedrs = "0.8"
 
 # local inference
-embedrs = { version = "0.7", features = ["local"] }
+embedrs = { version = "0.8", features = ["local"] }
 ```
 
 | Feature | Default | What it adds |
@@ -135,7 +135,7 @@ The first local call downloads the weights into the Hugging Face cache (`HF_HOME
 | Mistral | `Client::mistral(key)` | `mistral-embed` | 512 | `codestral-embed`; error on `mistral-embed` |
 | Local | `Client::local(name)?` | `all-MiniLM-L6-v2` | 256 | only the model's own width |
 
-The model is a free-form string, so a new model id works without a new release: `client.embed(texts).model("text-embedding-3-large")`. Prices per 1M input tokens, as `cost-tracking` reports them (tiktoken 5.7):
+The model is a free-form string, so a new model id works without a new release: `client.embed(texts).model("text-embedding-3-large")`. Prices per 1M input tokens, as `cost-tracking` reports them (tiktoken 5.8):
 
 | Model | USD / 1M tokens | Model | USD / 1M tokens |
 |---|---|---|---|

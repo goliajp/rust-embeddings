@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
 ### Changed
 
+- The optional `tiktoken` dependency (features `cost-tracking` and
+  `token-count`) now requires 5.8 instead of 5.7. With `cost-tracking` alone
+  it brings in no other crate: 5.8 leaves its vocabulary decoder out of
+  builds without a vocabulary. The price table is the same, so `Usage::cost`
+  reports the same values.
 - The `reqwest` feature uses reqwest's own `rustls` feature, with the
   aws-lc-rs crypto provider, instead of installing rustls' ring provider as
   the process default. rustls 0.23.48 deprecated the ring provider because it
