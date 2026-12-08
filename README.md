@@ -20,7 +20,7 @@ One async Rust client for text embeddings. Six cloud APIs (OpenAI, Cohere, Gemin
 - **Compact transfer**: OpenAI, Voyage and Cohere return base64 vectors, which embedrs decodes itself; a 256-vector response is 2.3x smaller than its decimal form and parses 20x faster.
 - **Cost tracking** (feature `cost-tracking`): estimated USD per request from the [tiktoken](https://crates.io/crates/tiktoken) price table.
 
-- **Few dependencies**: the core has none, with its own JSON, base64, WordPiece and SHA-256 code. The default build adds reqwest (rustls with ring) and tokio's timer: 84 crates on macOS, down from 101 in 0.6.2. `local` adds none. With `default-features = false` embedrs is the only crate, and you bring the HTTP client.
+- **Few dependencies**: the core has none, with its own JSON, base64, WordPiece and SHA-256 code. The default build adds reqwest (rustls with aws-lc-rs) and tokio's timer: 83 crates on macOS, down from 101 in 0.6.2. `local` adds none. With `default-features = false` embedrs is the only crate, and you bring the HTTP client.
 
 ## Performance
 
@@ -85,10 +85,10 @@ Parsing alone takes 0.45 to 0.63 times as long as serde_json on the decimal bodi
 
 ```toml
 [dependencies]
-embedrs = "0.7"
+embedrs = "0.8"
 
 # local inference
-embedrs = { version = "0.7", features = ["local"] }
+embedrs = { version = "0.8", features = ["local"] }
 ```
 
 | Feature | Default | What it adds |
@@ -99,7 +99,7 @@ embedrs = { version = "0.7", features = ["local"] }
 | `token-count` | no | Exact OpenAI token counts for planning batches and refusing long inputs (compiles in `cl100k_base`) |
 | `tracing` | no | Spans and events through the `tracing` crate |
 
-Crates in the dependency tree on macOS, embedrs included (0.6.2 in parentheses): default 84 (101), default with `local` 84 (255), `default-features = false` 1, `local` without `reqwest` 1. On x86_64 Linux the default build has 82.
+Crates in the dependency tree on macOS, embedrs included (0.6.2 in parentheses): default 83 (101), default with `local` 83 (255), `default-features = false` 1, `local` without `reqwest` 1. On x86_64 Linux the default build has 81.
 
 ## Quick start
 
@@ -135,7 +135,7 @@ The first local call downloads the weights into the Hugging Face cache (`HF_HOME
 | Mistral | `Client::mistral(key)` | `mistral-embed` | 512 | `codestral-embed`; error on `mistral-embed` |
 | Local | `Client::local(name)?` | `all-MiniLM-L6-v2` | 256 | only the model's own width |
 
-The model is a free-form string, so a new model id works without a new release: `client.embed(texts).model("text-embedding-3-large")`. Prices per 1M input tokens, as `cost-tracking` reports them (tiktoken 5.7):
+The model is a free-form string, so a new model id works without a new release: `client.embed(texts).model("text-embedding-3-large")`. Prices per 1M input tokens, as `cost-tracking` reports them (tiktoken 5.8):
 
 | Model | USD / 1M tokens | Model | USD / 1M tokens |
 |---|---|---|---|

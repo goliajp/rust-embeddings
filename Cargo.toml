@@ -1,6 +1,6 @@
 [package]
 name = "embedrs"
-version = "0.7.3"
+version = "0.8.0"
 edition = "2024"
 description = "One async client for text embeddings: OpenAI, Cohere, Gemini, Voyage, Jina and Mistral APIs, plus local BERT models on CPU"
 license = "MIT OR Apache-2.0"
@@ -14,16 +14,15 @@ exclude = ["examples/embedding_models/data.json.zst", "tests/fixtures/"]
 
 [dependencies]
 # http + tls for the default transport; nothing else outside this crate in the default build
-reqwest = { version = "0.13", optional = true, default-features = false, features = ["rustls-no-provider"] }
-rustls = { version = "0.23", optional = true, default-features = false, features = ["ring", "std", "tls12"] }
+reqwest = { version = "0.13", optional = true, default-features = false, features = ["rustls"] }
 tokio = { version = "1", optional = true, features = ["time"] }
 tracing = { version = "0.1", optional = true }
 # pricing tables only; no vocabulary is compiled in (tests/cost_tracking.rs checks)
-tiktoken = { version = "5.7", optional = true, default-features = false }
+tiktoken = { version = "5.8", optional = true, default-features = false }
 
 [features]
 default = ["reqwest"]
-reqwest = ["dep:reqwest", "dep:rustls", "dep:tokio"]
+reqwest = ["dep:reqwest", "dep:tokio"]
 tracing = ["dep:tracing"]
 cost-tracking = ["dep:tiktoken"]
 token-count = ["dep:tiktoken", "tiktoken/vocab-cl100k_base"]

@@ -5,6 +5,31 @@ All notable changes to this crate will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.8.0] - 2026-12-08
+
+### Changed
+
+- The optional `tiktoken` dependency (features `cost-tracking` and
+  `token-count`) now requires 5.8 instead of 5.7. With `cost-tracking` alone
+  it brings in no other crate: 5.8 leaves its vocabulary decoder out of
+  builds without a vocabulary. The price table is the same, so `Usage::cost`
+  reports the same values.
+- The `reqwest` feature uses reqwest's own `rustls` feature, with the
+  aws-lc-rs crypto provider, instead of installing rustls' ring provider as
+  the process default. rustls 0.23.48 deprecated the ring provider because it
+  has no post-quantum key exchange. `ReqwestTransport::client_builder()` still
+  turns off redirects and no longer touches the process-wide provider.
+  Building aws-lc-rs needs a C compiler, and CMake on some targets. The
+  default build is 83 crates on macOS (84 before) and 81 on x86_64 Linux
+  (82 before).
+
+### Fixed
+
+- `EmbedResult::get` returns `None` for any out-of-range index, including
+  indices whose row offset would overflow.
+
 ## [0.7.3] - 2026-12-03
 
 ### Performance

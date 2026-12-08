@@ -20,7 +20,7 @@ embedrs はテキスト埋め込み（embedding）用の非同期 Rust クライ
 - **転送量の削減**：OpenAI、Voyage、Cohere からはベクトルを base64 で受け取り、embedrs 自身でデコードする。256 本のベクトルを返す応答のサイズは 10 進数のテキストで受け取る場合の 2.3 分の 1 になり、解析は 20 倍速い
 - **料金の見積もり**（feature `cost-tracking`）：[tiktoken](https://crates.io/crates/tiktoken) の料金表をもとに、リクエストごとの料金を米ドルで見積もる
 
-- **少ない依存**：コアは依存クレートを持たず、JSON、base64、WordPiece、SHA-256 を自前で実装している。既定のビルドで加わるのは reqwest（rustls と ring）と tokio のタイマーだけで、macOS では全部で 84 クレート（0.6.2 は 101）。`local` を有効にしても増えない。`default-features = false` なら embedrs だけになり、HTTP クライアントは利用者が用意する
+- **少ない依存**：コアは依存クレートを持たず、JSON、base64、WordPiece、SHA-256 を自前で実装している。既定のビルドで加わるのは reqwest（rustls と aws-lc-rs）と tokio のタイマーだけで、macOS では全部で 83 クレート（0.6.2 は 101）。`local` を有効にしても増えない。`default-features = false` なら embedrs だけになり、HTTP クライアントは利用者が用意する
 
 ## 性能
 
@@ -85,10 +85,10 @@ Linux（Intel i7-10700K、8 コア、AVX2 対応の x86_64。2026-11-27 に測�
 
 ```toml
 [dependencies]
-embedrs = "0.7"
+embedrs = "0.8"
 
 # ローカル推論を使う場合
-embedrs = { version = "0.7", features = ["local"] }
+embedrs = { version = "0.8", features = ["local"] }
 ```
 
 | feature | 既定 | 追加される機能 |
@@ -99,7 +99,7 @@ embedrs = { version = "0.7", features = ["local"] }
 | `token-count` | 無効 | OpenAI の token 数を正確に数え、バッチの分割と長すぎる入力の検出に使う（`cl100k_base` の語彙をビルドに含む）|
 | `tracing` | 無効 | `tracing` crate による span とイベントの出力 |
 
-macOS での依存ツリーのクレート数（embedrs 自身を含む。括弧内は 0.6.2）は、既定で 84（101）、既定に `local` を加えても 84（255）、`default-features = false` で 1、`reqwest` なしで `local` だけでも 1 です。x86_64 Linux の既定のビルドは 82 です。
+macOS での依存ツリーのクレート数（embedrs 自身を含む。括弧内は 0.6.2）は、既定で 83（101）、既定に `local` を加えても 83（255）、`default-features = false` で 1、`reqwest` なしで `local` だけでも 1 です。x86_64 Linux の既定のビルドは 81 です。
 
 ## 使い方
 
@@ -135,7 +135,7 @@ async fn run() -> embedrs::Result<()> {
 | Mistral | `Client::mistral(key)` | `mistral-embed` | 512 | `codestral-embed`。`mistral-embed` はエラー |
 | ローカル | `Client::local(name)?` | `all-MiniLM-L6-v2` | 256 | モデル本来の次元数のみ |
 
-モデル名は任意の文字列なので、新しいモデルも embedrs の更新を待たずに使えます（`client.embed(texts).model("text-embedding-3-large")`）。`cost-tracking` が使う入力 100 万 token あたりの料金は次のとおりです（tiktoken 5.7）。
+モデル名は任意の文字列なので、新しいモデルも embedrs の更新を待たずに使えます（`client.embed(texts).model("text-embedding-3-large")`）。`cost-tracking` が使う入力 100 万 token あたりの料金は次のとおりです（tiktoken 5.8）。
 
 | モデル | 米ドル／100 万 token | モデル | 米ドル／100 万 token |
 |---|---|---|---|
