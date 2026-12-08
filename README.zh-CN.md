@@ -85,10 +85,10 @@ embedrs 是一个异步的 Rust 文本向量化（embedding）客户端。六家
 
 ```toml
 [dependencies]
-embedrs = "0.7"
+embedrs = "0.8"
 
 # 本地推理
-embedrs = { version = "0.7", features = ["local"] }
+embedrs = { version = "0.8", features = ["local"] }
 ```
 
 | feature | 默认 | 作用 |
@@ -135,7 +135,7 @@ async fn run() -> embedrs::Result<()> {
 | Mistral | `Client::mistral(key)` | `mistral-embed` | 512 | `codestral-embed`；`mistral-embed` 报错 |
 | 本地 | `Client::local(name)?` | `all-MiniLM-L6-v2` | 256 | 只能是模型本身的维度 |
 
-模型名是任意字符串，新模型不用等新版本就能用：`client.embed(texts).model("text-embedding-3-large")`。下表是 `cost-tracking` 采用的每百万输入 token 价格（tiktoken 5.7）：
+模型名是任意字符串，新模型不用等新版本就能用：`client.embed(texts).model("text-embedding-3-large")`。下表是 `cost-tracking` 采用的每百万输入 token 价格（tiktoken 5.8）：
 
 | 模型 | 美元／百万 token | 模型 | 美元／百万 token |
 |---|---|---|---|
