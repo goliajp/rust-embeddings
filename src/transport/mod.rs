@@ -2,7 +2,8 @@
 //! [`Transport`] moves the bytes.
 //!
 //! With the default `reqwest` feature, [`ReqwestTransport`] is used by every
-//! named constructor. Without it, implement [`Transport`] over any HTTP
+//! named constructor. The `torajs` feature adds `TorajsTransport`, a smaller
+//! HTTP/1.1 client on tokio (Unix only). Without either, implement [`Transport`] over any HTTP
 //! client and runtime and pass it to [`Client::new`](crate::Client::new), or
 //! drive requests yourself with [`Client::prepare`](crate::Client::prepare).
 
@@ -16,6 +17,11 @@ use std::time::Duration;
 mod reqwest;
 #[cfg(feature = "reqwest")]
 pub use self::reqwest::ReqwestTransport;
+
+#[cfg(all(feature = "torajs", unix))]
+mod torajs;
+#[cfg(all(feature = "torajs", unix))]
+pub use self::torajs::TorajsTransport;
 
 /// A boxed, sendable future, the return type of [`Transport`] methods.
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;

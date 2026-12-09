@@ -94,12 +94,22 @@ embedrs = { version = "0.8", features = ["local"] }
 | feature | 既定 | 追加される機能 |
 |---|---|---|
 | `reqwest` | 有効 | HTTP の送受信と、それを使うコンストラクタ（`embedrs::cloud`、`Client::openai` など）|
+| `torajs` | 無効 | `TorajsTransport`：tokio 上の小さな HTTP/1.1・TLS クライアント。Unix のみ対応で、`Client::new` に渡して使う（後述）|
 | `local` | 無効 | CPU でのローカル推論、依存クレートなし（トークナイザーは同梱、重みは初回使用時にダウンロード）|
 | `cost-tracking` | 無効 | `Usage::cost`。tiktoken の料金表を使う（トークナイザーの語彙はビルドに含まれない）|
 | `token-count` | 無効 | OpenAI の token 数を正確に数え、バッチの分割と長すぎる入力の検出に使う（`cl100k_base` の語彙をビルドに含む）|
 | `tracing` | 無効 | `tracing` crate による span とイベントの出力 |
 
 macOS での依存ツリーのクレート数（embedrs 自身を含む。括弧内は 0.6.2）は、既定で 83（101）、既定に `local` を加えても 83（255）、`default-features = false` で 1、`reqwest` なしで `local` だけでも 1 です。x86_64 Linux の既定のビルドは 81 です。
+
+**より小さいトランスポート（実験的）。** `default-features = false, features = ["torajs"]` にすると、依存ツリーはどちらの OS でも 12 クレートになります。tokio と、Torajs の HTTP/1.1、TLS、X.509、暗号、ルート証明書の各クレートです。embedding を 1 回呼ぶだけのプログラムでは、ビルド時間が 67 秒から 19 秒に、バイナリが 5.0 MB から 1.2 MB になります（x86_64 Linux、release と LTO、シンボル削除）。loopback では、ベクトル 1 個の呼び出しが 31 µs で、reqwest は 42 µs です（Apple M6、2026-12-09 測定）。ベクトルが 256 個以上のレスポンスでは両者の時間は同じです。`TorajsTransport` は HTTP/1.1 と TLS 1.3・1.2 に対応し、システムの信頼済みルート証明書を使い、接続を維持して再利用します。プロキシ、HTTP/2、Windows には対応しておらず、TLS の実装も rustls より新しいため、既定は reqwest のままです。
+
+```rust,ignore
+use std::sync::Arc;
+use embedrs::{Client, Endpoint, transport::TorajsTransport};
+
+let client = Client::new(Endpoint::openai("sk-..."), Arc::new(TorajsTransport::new()));
+```
 
 ## 使い方
 
