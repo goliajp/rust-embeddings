@@ -85,10 +85,10 @@ Parsing alone takes 0.45 to 0.63 times as long as serde_json on the decimal bodi
 
 ```toml
 [dependencies]
-embedrs = "0.8"
+embedrs = "0.9"
 
 # local inference
-embedrs = { version = "0.8", features = ["local"] }
+embedrs = { version = "0.9", features = ["local"] }
 ```
 
 | Feature | Default | What it adds |
