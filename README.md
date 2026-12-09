@@ -85,21 +85,31 @@ Parsing alone takes 0.45 to 0.63 times as long as serde_json on the decimal bodi
 
 ```toml
 [dependencies]
-embedrs = "0.8"
+embedrs = "0.9"
 
 # local inference
-embedrs = { version = "0.8", features = ["local"] }
+embedrs = { version = "0.9", features = ["local"] }
 ```
 
 | Feature | Default | What it adds |
 |---|---|---|
 | `reqwest` | yes | The HTTP transport and the constructors that use it (`embedrs::cloud`, `Client::openai`, …) |
+| `torajs` | no | `TorajsTransport`: a smaller HTTP/1.1 and TLS client on tokio, Unix only, passed to `Client::new` (see below) |
 | `local` | no | Local inference on the CPU, no dependencies (the tokenizer is compiled in; weights are downloaded on first use) |
 | `cost-tracking` | no | `Usage::cost`, from tiktoken's price table (no tokenizer vocabularies are compiled in) |
 | `token-count` | no | Exact OpenAI token counts for planning batches and refusing long inputs (compiles in `cl100k_base`) |
 | `tracing` | no | Spans and events through the `tracing` crate |
 
 Crates in the dependency tree on macOS, embedrs included (0.6.2 in parentheses): default 83 (101), default with `local` 83 (255), `default-features = false` 1, `local` without `reqwest` 1. On x86_64 Linux the default build has 81.
+
+**A smaller transport (experimental).** With `default-features = false, features = ["torajs"]` the tree has 12 crates on both systems: tokio and the Torajs HTTP/1.1, TLS, X.509, cryptography and trust-root crates. A program that makes one embedding call builds in 19 s instead of 67 s and is 1.2 MB instead of 5.0 MB (x86_64 Linux, release with LTO, stripped). Over loopback a single-vector call takes 31 µs against 42 µs on reqwest (Apple M6, measured 2026-12-09); for responses of 256 vectors and more the two take the same time. `TorajsTransport` speaks HTTP/1.1 over TLS 1.3 or 1.2 with the system's trusted roots and keeps connections alive. It has no proxy support, no HTTP/2 and no Windows support, and its TLS stack is younger than rustls, so reqwest stays the default.
+
+```rust,ignore
+use std::sync::Arc;
+use embedrs::{Client, Endpoint, transport::TorajsTransport};
+
+let client = Client::new(Endpoint::openai("sk-..."), Arc::new(TorajsTransport::new()));
+```
 
 ## Quick start
 

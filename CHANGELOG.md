@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09
+
+### Added
+
+- Feature `torajs`: `transport::TorajsTransport`, an HTTP/1.1 client on tokio
+  with TLS 1.3 / 1.2 and the system's trusted roots, for Unix. It brings the
+  dependency tree to 12 crates (the default has 81 to 83) and is experimental:
+  no proxies, no HTTP/2, no Windows. The default transport is unchanged.
+
 ## [0.8.0] - 2026-12-08
 
 ### Changed
