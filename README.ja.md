@@ -85,10 +85,10 @@ Linux（Intel i7-10700K、8 コア、AVX2 対応の x86_64。2026-11-27 に測�
 
 ```toml
 [dependencies]
-embedrs = "0.8"
+embedrs = "0.9"
 
 # ローカル推論を使う場合
-embedrs = { version = "0.8", features = ["local"] }
+embedrs = { version = "0.9", features = ["local"] }
 ```
 
 | feature | 既定 | 追加される機能 |

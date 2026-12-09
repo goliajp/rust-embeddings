@@ -85,10 +85,10 @@ embedrs 是一个异步的 Rust 文本向量化（embedding）客户端。六家
 
 ```toml
 [dependencies]
-embedrs = "0.8"
+embedrs = "0.9"
 
 # 本地推理
-embedrs = { version = "0.8", features = ["local"] }
+embedrs = { version = "0.9", features = ["local"] }
 ```
 
 | feature | 默认 | 作用 |
