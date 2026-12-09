@@ -94,12 +94,22 @@ embedrs = { version = "0.8", features = ["local"] }
 | feature | 默认 | 作用 |
 |---|---|---|
 | `reqwest` | 开 | HTTP 传输层，以及用到它的构造函数（`embedrs::cloud`、`Client::openai` 等）|
+| `torajs` | 关 | `TorajsTransport`：基于 tokio 的小型 HTTP/1.1 和 TLS 客户端，仅支持 Unix，传给 `Client::new` 使用（见下文）|
 | `local` | 关 | 在本机 CPU 上推理，不引入依赖（分词器编译在库里，权重首次使用时下载）|
 | `cost-tracking` | 关 | `Usage::cost`，取自 tiktoken 的价格表（不会编译进任何分词器词表）|
 | `token-count` | 关 | 精确计算 OpenAI 的 token 数，用于拆分批量请求和拒绝超长文本（会编译进 `cl100k_base` 词表）|
 | `tracing` | 关 | 通过 `tracing` crate 输出 span 和事件 |
 
 macOS 上依赖树里的 crate 数（含 embedrs 自己，括号里是 0.6.2）：默认 83（101），默认加 `local` 也是 83（255），`default-features = false` 为 1，只开 `local` 不开 `reqwest` 为 1。x86_64 Linux 上默认构建是 81 个。
+
+**更小的传输层（实验性）。** 用 `default-features = false, features = ["torajs"]` 时，两个系统上依赖树都是 12 个 crate：tokio，加上 Torajs 的 HTTP/1.1、TLS、X.509、密码学和根证书这几个 crate。只发一次 embedding 请求的程序，构建时间从 67 秒降到 19 秒，体积从 5.0 MB 降到 1.2 MB（x86_64 Linux，release 加 LTO，去掉符号）。在 loopback 上，单个向量的调用用时 31 µs，reqwest 是 42 µs（Apple M6，2026-12-09 测）；响应里有 256 个以上向量时两者用时相同。`TorajsTransport` 支持 HTTP/1.1、TLS 1.3 和 1.2，使用系统的受信任根证书，连接会保持并复用。它不支持代理、HTTP/2 和 Windows，TLS 实现也比 rustls 新，所以默认仍是 reqwest。
+
+```rust,ignore
+use std::sync::Arc;
+use embedrs::{Client, Endpoint, transport::TorajsTransport};
+
+let client = Client::new(Endpoint::openai("sk-..."), Arc::new(TorajsTransport::new()));
+```
 
 ## 快速开始
 
