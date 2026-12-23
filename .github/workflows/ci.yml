@@ -42,6 +42,17 @@ jobs:
           done
       - run: cargo clippy --lib --features cost-tracking,tracing,token-count -- -D warnings
 
+  macos-check:
+    name: check for macos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --lib --no-default-features --features local,torajs --target aarch64-apple-darwin
+
   lint:
     name: fmt + clippy
     runs-on: ubuntu-latest
